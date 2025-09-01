@@ -35,8 +35,8 @@
 
 use Glpi\DBAL\QueryExpression;
 use Glpi\DBAL\QueryFunction;
-
 use Glpi\Exception\ItemLinkException;
+
 use function Safe\preg_match;
 
 /**
@@ -2150,10 +2150,10 @@ abstract class CommonDBRelation extends CommonDBConnexity
     public function check($ID, int $right, ?array &$input = null): void
     {
         $error_types = [];
-        if (!isset($input[static::$items_id_1]) || empty($input[static::$items_id_1])) {
+        if (static::$mustBeAttached_1 === true && (!isset($input[static::$items_id_1]) || empty($input[static::$items_id_1]))) {
             $error_types[] = static::$itemtype_1::getTypeName(1);
         }
-        if (!isset($input[static::$items_id_2]) || empty($input[static::$items_id_2])) {
+        if (static::$mustBeAttached_2 === true && (!isset($input[static::$items_id_2]) || empty($input[static::$items_id_2]))) {
             $error_types[] = static::$itemtype_2::getTypeName(1);
         }
         if (count($error_types) > 0) {
