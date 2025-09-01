@@ -127,8 +127,9 @@ final class Category extends CommonTreeDropdown implements ServiceCatalogComposi
         ItemRequest $item_request,
     ): ItemRequest {
         return new ItemRequest(
-            access_parameters: $item_request->getFormAccessParameters(),
-            category_id: $this->getID(),
+            access_parameters      : $item_request->getFormAccessParameters(),
+            category_id            : $this->getID(),
+            form_entity_restriction: $item_request->getFormEntityRestriction(),
         );
     }
 

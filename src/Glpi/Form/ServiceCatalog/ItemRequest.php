@@ -36,7 +36,9 @@
 namespace Glpi\Form\ServiceCatalog;
 
 use Glpi\Form\AccessControl\FormAccessParameters;
+use Glpi\Form\Form;
 use Glpi\Form\ServiceCatalog\SortStrategy\SortStrategyEnum;
+use LogicException;
 
 final class ItemRequest
 {
@@ -48,7 +50,13 @@ final class ItemRequest
         public int $items_per_page = ServiceCatalogManager::ITEMS_PER_PAGE,
         public SortStrategyEnum $sort_strategy = SortStrategyEnum::POPULARITY,
         public ItemRequestContext $context = ItemRequestContext::SERVICE_CATALOG,
-    ) {}
+        public ?array $form_entity_restriction = null,
+    ) {
+        // Calculate form entity restriction once during construction to avoid repeated calls
+        if ($this->form_entity_restriction === null) {
+            $this->form_entity_restriction = $this->calculateFormEntityRestriction();
+        }
+    }
 
     public function getFormAccessParameters(): FormAccessParameters
     {
@@ -73,5 +81,29 @@ final class ItemRequest
     public function getContext(): ItemRequestContext
     {
         return $this->context;
+    }
+
+    public function getFormEntityRestriction(): array
+    {
+        return $this->form_entity_restriction ?? [];
+    }
+
+    /**
+     * Calculate the form entity restriction based on the session information.
+     *
+     * @return array The form entity restriction criteria.
+     */
+    private function calculateFormEntityRestriction(): array
+    {
+        $session_info = $this->access_parameters->getSessionInfo();
+        if ($session_info === null) {
+            throw new LogicException("Session information is not available");
+        }
+
+        return getEntitiesRestrictCriteria(
+            table: Form::getTable(),
+            value: $session_info->getActiveEntitiesIds(),
+            is_recursive: true,
+        );
     }
 }
