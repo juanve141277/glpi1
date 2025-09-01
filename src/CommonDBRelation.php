@@ -2150,10 +2150,10 @@ abstract class CommonDBRelation extends CommonDBConnexity
     public function check($ID, int $right, ?array &$input = null): void
     {
         $error_types = [];
-        if (static::$mustBeAttached_1 === true && (!isset($input[static::$items_id_1]) || empty($input[static::$items_id_1]))) {
+        if (static::$itemtype_1 !== 'itemtype' && static::$mustBeAttached_1 === true && (!isset($input[static::$items_id_1]) || empty($input[static::$items_id_1]))) {
             $error_types[] = static::$itemtype_1::getTypeName(1);
         }
-        if (static::$mustBeAttached_2 === true && (!isset($input[static::$items_id_2]) || empty($input[static::$items_id_2]))) {
+        if (static::$itemtype_2 !== 'itemtype' && static::$mustBeAttached_2 === true && (!isset($input[static::$items_id_2]) || empty($input[static::$items_id_2]))) {
             $error_types[] = static::$itemtype_2::getTypeName(1);
         }
         if (count($error_types) > 0) {
