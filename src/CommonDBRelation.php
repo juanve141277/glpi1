@@ -35,6 +35,7 @@
 
 use Glpi\DBAL\QueryExpression;
 use Glpi\DBAL\QueryFunction;
+use Glpi\Exception\ItemLinkException;
 
 use function Safe\preg_match;
 
@@ -2144,5 +2145,31 @@ abstract class CommonDBRelation extends CommonDBConnexity
             // Not a member of this relation
             return 0;
         }
+    }
+
+    public function check($ID, int $right, ?array &$input = null): void
+    {
+        $error_types = [];
+        if (static::$itemtype_1 !== 'itemtype' && static::$mustBeAttached_1 === true && (!isset($input[static::$items_id_1]) || empty($input[static::$items_id_1]))) {
+            $error_types[] = static::$itemtype_1::getTypeName(1);
+        }
+        if (static::$itemtype_2 !== 'itemtype' && static::$mustBeAttached_2 === true && (!isset($input[static::$items_id_2]) || empty($input[static::$items_id_2]))) {
+            $error_types[] = static::$itemtype_2::getTypeName(1);
+        }
+        if (count($error_types) > 0) {
+            $message = sprintf(
+                __('Mandatory fields are not filled. Please correct: %s'),
+                implode(', ', $error_types)
+            );
+            Session::addMessageAfterRedirect(htmlescape($message), true, ERROR);
+            throw new ItemLinkException(
+                sprintf(
+                    'Post data must contain both %s and %s; greater than 0',
+                    static::$items_id_1,
+                    static::$items_id_2
+                )
+            );
+        }
+        parent::check($ID, $right, $input);
     }
 }
