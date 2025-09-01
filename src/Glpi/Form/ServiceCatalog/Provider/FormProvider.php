@@ -69,11 +69,7 @@ final class FormProvider implements LeafProviderInterface
             ];
         }
 
-        $entity_restriction = getEntitiesRestrictCriteria(
-            table: Form::getTable(),
-            value: $parameters->getSessionInfo()->getActiveEntitiesIds(),
-            is_recursive: true,
-        );
+        $entity_restriction = $item_request->getFormEntityRestriction();
 
         $forms = [];
         $raw_forms = (new Form())->find([
